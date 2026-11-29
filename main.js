@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-var EMAIL='montajes@pitagor.info', WA='34670517273';
+var EMAIL='montajes@pitagor.info', WA='34610875043';
 /* ---------- language switcher ---------- */
 var LANG_NAMES={en:'English',es:'Español',fr:'Français',nl:'Nederlands',de:'Deutsch',pt:'Português',da:'Dansk',sv:'Svenska'};
 var LANG_CODES=Object.keys(LANG_NAMES);
