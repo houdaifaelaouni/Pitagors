@@ -1,24 +1,106 @@
 (function(){
 'use strict';
 var EMAIL='montajes@pitagor.info', WA='34670517273';
-var cur='en';
-try{var s=localStorage.getItem('lang'); if(s==='es') cur='es';}catch(e){}
+/* ---------- language switcher ---------- */
+var LANG_NAMES={en:'English',es:'Español',fr:'Français',nl:'Nederlands',de:'Deutsch',pt:'Português',da:'Dansk',sv:'Svenska'};
+var LANG_CODES=Object.keys(LANG_NAMES);
 
-/* ---------- language ---------- */
+function getLangFromPath(){
+  var m=location.pathname.match(/^\/(es|fr|nl|de|pt|da|sv)\//);
+  return m?m[1]:'en';
+}
+function getPageFromPath(){
+  var p=location.pathname.replace(/^\/(es|fr|nl|de|pt|da|sv)\//,'/');
+  var f=p.split('/').pop();
+  return (f===''||!f)?'index.html':f;
+}
+function langUrl(lang){
+  var page=getPageFromPath();
+  var base=location.origin;
+  if(lang==='en') return base+'/'+(page==='index.html'?'':page);
+  return base+'/'+lang+'/'+(page==='index.html'?'':page);
+}
+
+var cur=getLangFromPath();
+/* keep data-en/data-es in-page swap for root pages */
+var cur2='en';
+try{var s=localStorage.getItem('lang'); if(s==='es'&&cur==='en') cur2='es';}catch(e){}
+
 function apply(l){
-  cur=l; document.documentElement.lang=l;
+  cur2=l; document.documentElement.lang=l;
   document.querySelectorAll('[data-en]').forEach(function(el){var t=el.getAttribute('data-'+l); if(t!==null) el.textContent=t;});
   document.querySelectorAll('[data-ph-en]').forEach(function(el){el.setAttribute('placeholder',el.getAttribute('data-ph-'+l));});
   document.querySelectorAll('[data-aria-en]').forEach(function(el){el.setAttribute('aria-label',el.getAttribute('data-aria-'+l));});
-  var lt=document.getElementById('langtxt'); if(lt) lt.textContent=(l==='en'?'ES':'EN');
+  var lt=document.getElementById('langtxt'); if(lt) lt.textContent=l.toUpperCase();
 }
+
+/* set button label to current language */
+var lt=document.getElementById('langtxt');
+if(lt) lt.textContent=(cur==='en'?cur2:cur).toUpperCase();
+if(cur==='en'&&cur2==='es') apply('es');
+
+/* dropdown */
 var lb=document.getElementById('lang');
-if(lb) lb.addEventListener('click',function(){
-  var n=cur==='en'?'es':'en';
-  try{localStorage.setItem('lang',n);}catch(e){}
-  apply(n);
-});
-if(cur==='es') apply('es');
+var langDrop=null;
+function closeDrop(){if(langDrop){langDrop.parentNode&&langDrop.parentNode.removeChild(langDrop);langDrop=null;}}
+if(lb){
+  lb.setAttribute('aria-haspopup','listbox');
+  lb.addEventListener('click',function(e){
+    e.stopPropagation();
+    if(langDrop){closeDrop();return;}
+    langDrop=document.createElement('ul');
+    langDrop.id='lang-drop';
+    langDrop.setAttribute('role','listbox');
+    var activeLang=(cur==='en'?cur2:cur);
+    LANG_CODES.forEach(function(l){
+      var li=document.createElement('li');
+      li.setAttribute('role','option');
+      li.setAttribute('aria-selected',l===activeLang?'true':'false');
+      if(l===activeLang) li.className='on';
+      li.textContent=LANG_NAMES[l];
+      li.addEventListener('click',function(evt){
+        evt.stopPropagation();
+        closeDrop();
+        try{localStorage.setItem('lang-chosen','1');}catch(ex){}
+        if(l===activeLang) return;
+        /* EN/ES same-page toggle for root EN page */
+        if(cur==='en'&&(l==='es'||l==='en')){
+          try{localStorage.setItem('lang',l);}catch(ex){}
+          apply(l); return;
+        }
+        location.href=langUrl(l);
+      });
+      langDrop.appendChild(li);
+    });
+    var r=lb.getBoundingClientRect();
+    langDrop.style.position='fixed';
+    langDrop.style.top=(r.bottom+4)+'px';
+    langDrop.style.right=(window.innerWidth-r.right)+'px';
+    document.body.appendChild(langDrop);
+    setTimeout(function(){document.addEventListener('click',closeDrop,{once:true});},0);
+  });
+}
+
+/* region detection: first visit only */
+(function(){
+  try{
+    if(localStorage.getItem('lang-chosen')) return;
+    if(getLangFromPath()!=='en') return;
+    var nav=(navigator.language||'').toLowerCase();
+    var map={fr:'fr','fr-be':'fr','fr-fr':'fr','fr-ch':'fr','fr-ca':'fr',
+             nl:'nl','nl-nl':'nl','nl-be':'nl',
+             de:'de','de-de':'de','de-at':'de','de-ch':'de',
+             pt:'pt','pt-pt':'pt','pt-br':'pt',
+             da:'da','da-dk':'da',
+             sv:'sv','sv-se':'sv',
+             es:'es','es-es':'es','es-mx':'es','es-ar':'es','es-co':'es'};
+    var lang=map[nav]||map[nav.split('-')[0]];
+    if(lang&&lang!=='en'){
+      localStorage.setItem('lang-chosen','1');
+      location.replace(langUrl(lang));
+    }
+  }catch(e){}
+})();
 
 /* ---------- mobile menu ---------- */
 var bg=document.getElementById('burger'), nav=document.getElementById('mainnav');
