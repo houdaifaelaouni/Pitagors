@@ -72,8 +72,11 @@ if(lb){
       });
       langDrop.appendChild(li);
     });
-    lb.parentNode.style.position='relative';
-    lb.parentNode.appendChild(langDrop);
+    var r=lb.getBoundingClientRect();
+    langDrop.style.position='fixed';
+    langDrop.style.top=(r.bottom+4)+'px';
+    langDrop.style.right=(window.innerWidth-r.right)+'px';
+    document.body.appendChild(langDrop);
     setTimeout(function(){document.addEventListener('click',closeDrop,{once:true});},0);
   });
 }
