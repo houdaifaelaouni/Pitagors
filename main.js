@@ -18,7 +18,7 @@ function langUrl(lang){
   var page=getPageFromPath();
   var base=location.origin;
   if(lang==='en') return base+'/'+(page==='index.html'?'':page);
-  return base+'/'+lang+'/'+(page==='index.html'?'':page);
+  return base+'/'+lang+'/'+page;
 }
 
 var cur=getLangFromPath();
