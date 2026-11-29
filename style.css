@@ -31,6 +31,11 @@ nav.main{display:flex;align-items:center;gap:30px}
 nav.main a.lnk{text-decoration:none;font-size:16px;font-weight:500;padding:8px 0;border-bottom:2px solid transparent}
 nav.main a.lnk:hover,nav.main a.lnk.act{border-color:var(--red)}
 nav.main .navcta{display:none}
+#lang{position:relative}
+#lang-drop{position:absolute;top:calc(100% + 6px);right:0;min-width:140px;margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:200}
+#lang-drop li{padding:9px 16px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--ink)}
+#lang-drop li:hover{background:var(--light)}
+#lang-drop li.on{font-weight:600;color:var(--red)}
 .burger{display:none;width:46px;height:46px;border:1px solid var(--line);background:#fff;cursor:pointer;position:relative}
 .burger span,.burger span::before,.burger span::after{display:block;position:absolute;left:12px;width:20px;height:2px;background:var(--ink);content:"";transition:.2s}
 .burger span{top:22px}.burger span::before{left:0;top:-7px}.burger span::after{left:0;top:7px}
