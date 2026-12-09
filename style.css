@@ -260,6 +260,7 @@ a.cbox:hover{background:#E8EAED;transform:translateX(4px)}
 footer.site{background:#1E2023;color:var(--muted-d);padding:64px 0 28px;font-size:15px}
 footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:40px;margin-bottom:44px}
 footer h4{color:#fff;font-weight:500;font-size:16px;margin-bottom:14px}
+footer a[href^="tel:"] span{display:block;font-size:13px;opacity:.7}
 footer .flogo img{height:68px;width:auto;margin-bottom:16px}
 footer a{text-decoration:none;display:block;padding:3px 0}
 footer a:hover{color:#fff}
